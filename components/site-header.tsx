@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { Sparkles } from "lucide-react"
+import { Heart } from "lucide-react"
 
 export function SiteHeader(props: { className?: string }) {
   const { className = "" } = props
@@ -19,10 +19,10 @@ export function SiteHeader(props: { className?: string }) {
       <div className="max-w-6xl mx-auto px-4 md:px-6">
         <div className="h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-semibold">
-            <div className="inline-flex items-center justify-center rounded-xl w-9 h-9 bg-gradient-to-br from-fuchsia-400 via-rose-400 to-amber-300 text-white shadow-sm">
-              <Sparkles className="w-5 h-5" />
+            <div className="inline-flex items-center justify-center rounded-xl w-9 h-9 bg-gradient-to-br from-pink-500 to-red-500 text-white shadow-sm">
+              <Heart className="w-5 h-5" />
             </div>
-            <span className="text-lg tracking-tight">Aurora MBTI</span>
+            <span className="text-lg tracking-tight">恋爱模式测试</span>
           </Link>
           <nav className="hidden md:flex items-center gap-1">
             {nav.map((item) => (
@@ -42,7 +42,7 @@ export function SiteHeader(props: { className?: string }) {
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/test">
-              <Button className="rounded-xl bg-gradient-to-br from-fuchsia-500 to-rose-500 hover:from-fuchsia-600 hover:to-rose-600 text-white">
+              <Button className="rounded-xl bg-gradient-to-br from-pink-500 to-red-500 hover:from-pink-600 hover:to-red-600 text-white">
                 立即开始
               </Button>
             </Link>

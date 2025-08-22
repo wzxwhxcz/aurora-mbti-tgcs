@@ -2,15 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { QUESTIONS, type Question, type Answers, computeMbti, getPersonalizedQuestions, type UserProfile } from "@/lib/mbti"
+import { QUESTIONS, type Question, type Answers, computeSimpTest, type UserProfile } from "@/lib/simp"
 import { SiteHeader } from "@/components/site-header"
 import { GradientBg } from "@/components/gradient-bg"
-import { MbtiQuestion, type LikertValue } from "@/components/mbti-question"
+import { SimpQuestion, type LikertValue } from "@/components/simp-question"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Card, CardContent } from "@/components/ui/card"
-import { ArrowLeft, ArrowRight, Check, RotateCcw, AlertTriangle, User } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, RotateCcw, AlertTriangle, Heart, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,20 +22,23 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 
-const ANSWERS_KEY = "mbti_answers_v1"
-const RESULT_KEY = "mbti_result_v1"
-const PROFILE_KEY = "mbti_profile_v1"
+const ANSWERS_KEY = "simp_answers_v1"
+const RESULT_KEY = "simp_result_v1"
+const PROFILE_KEY = "simp_profile_v1"
+const TEST_MODE_KEY = "simp_test_mode_v1"
+const AI_QUESTIONS_KEY = "simp_ai_questions_v1"
 
 export default function TestPage() {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [showRepeatDialog, setShowRepeatDialog] = useState(false)
   const [showQuickFillDialog, setShowQuickFillDialog] = useState(false)
+  const [testMode, setTestMode] = useState<string>("standard")
+  const [testStartTime, setTestStartTime] = useState<number | null>(null)
   
-  // 加载个人资料和测试模式
+  // 加载个人资料
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [profileLoaded, setProfileLoaded] = useState(false)
-  const [testMode, setTestMode] = useState<string>("standard")
   
   useEffect(() => {
     try {
@@ -42,7 +46,7 @@ export default function TestPage() {
       if (savedProfile) {
         const profile: UserProfile = JSON.parse(savedProfile)
         // 检查必填项是否完整
-        const isComplete = profile.name && profile.age && profile.gender && profile.occupation
+        const isComplete = profile.name && profile.age && profile.gender
         if (isComplete) {
           setProfile(profile)
         } else {
@@ -56,10 +60,19 @@ export default function TestPage() {
         return
       }
       
-      // 检查测试模式
-      const savedTestMode = localStorage.getItem("mbti_test_mode_v1")
-      if (savedTestMode) {
-        setTestMode(savedTestMode)
+      // 加载测试模式
+      const savedMode = localStorage.getItem(TEST_MODE_KEY)
+      if (savedMode) {
+        setTestMode(savedMode)
+      }
+      
+      // 设置测试开始时间
+      if (!localStorage.getItem('simp_test_start_time')) {
+        const startTime = Date.now()
+        localStorage.setItem('simp_test_start_time', startTime.toString())
+        setTestStartTime(startTime)
+      } else {
+        setTestStartTime(parseInt(localStorage.getItem('simp_test_start_time') || '0'))
       }
     } catch {
       router.push('/profile')
@@ -68,38 +81,26 @@ export default function TestPage() {
     setProfileLoaded(true)
   }, [router])
   
-  // 根据测试模式加载题目
+  // 根据测试模式选择题库
   const questions = useMemo(() => {
-    if (!profile) return []
-    
-    if (testMode.startsWith("ai")) {
+    if (testMode === "standard") {
+      return QUESTIONS
+    } else {
       // AI模式：从localStorage获取AI生成的题目
       try {
-        const aiQuestions = localStorage.getItem("mbti_ai_questions_v1")
+        const aiQuestions = localStorage.getItem(AI_QUESTIONS_KEY)
         if (aiQuestions) {
           const parsed = JSON.parse(aiQuestions)
-          console.log('AI题目调试信息:', {
-            count: parsed.length,
-            firstFew: parsed.slice(0, 3).map((q: any) => ({ id: q.id, text: q.text?.substring(0, 30) })),
-            allIds: parsed.map((q: any) => q.id),
-            uniqueIds: [...new Set(parsed.map((q: any) => q.id))].length
-          })
-          return parsed
+          console.log('加载AI题目:', parsed.length, '道')
+          return parsed as Question[]
         }
-      } catch {
-        // 如果AI题目加载失败，回退到标准模式
-        return getPersonalizedQuestions(profile)
+      } catch (error) {
+        console.error('加载AI题目失败:', error)
       }
-    } else {
-      // 非AI模式时，清理AI题目缓存，确保不会干扰
-      try {
-        localStorage.removeItem("mbti_ai_questions_v1")
-      } catch {}
+      // 如果AI题目加载失败，回退到标准题库
+      return QUESTIONS
     }
-    
-    // 标准模式：使用个性化题库
-    return getPersonalizedQuestions(profile)
-  }, [profile, testMode])
+  }, [testMode])
   
   const total = questions.length
 
@@ -113,25 +114,12 @@ export default function TestPage() {
       if (saved) {
         const parsed: Answers = JSON.parse(saved)
         setAnswers(parsed)
-        // Move to first unanswered
+        // 移动到第一个未回答的问题
         const idx = questions.findIndex((q: Question) => !parsed[q.id])
         setStep(idx === -1 ? 0 : idx)
       }
     } catch {}
   }, [questions])
-  
-  // 监听测试模式变化，清理相关缓存
-  useEffect(() => {
-    if (!profileLoaded) return
-    
-    // 当测试模式改变时，清理之前的答案和结果缓存
-    try {
-      localStorage.removeItem(ANSWERS_KEY)
-      localStorage.removeItem(RESULT_KEY)
-      setAnswers({})
-      setStep(0)
-    } catch {}
-  }, [testMode, profileLoaded])
 
   useEffect(() => {
     try {
@@ -192,29 +180,88 @@ export default function TestPage() {
 
   const submit = () => {
     if (!canSubmit) return
-    // 传入当前使用的题目数组（可能是AI生成的题目或标准题库）
-    const result = computeMbti(answers, questions)
+    const result = computeSimpTest(answers)
     try {
       localStorage.setItem(RESULT_KEY, JSON.stringify(result))
+      // 清理测试模式和AI题目缓存
+      localStorage.removeItem(TEST_MODE_KEY)
+      localStorage.removeItem(AI_QUESTIONS_KEY)
     } catch {}
     router.push("/result")
   }
 
-  // 如果资料还没加载完成或没有题目，显示加载状态
-  if (!profileLoaded || questions.length === 0) {
+  // 如果资料还没加载完成，显示加载状态（骨架屏）
+  if (!profileLoaded) {
     return (
       <GradientBg className="min-h-[100dvh] bg-white">
-        <SiteHeader />
-        <main className="max-w-3xl mx-auto px-4 md:px-6 py-12 md:py-16">
-          <Card className="rounded-2xl">
-            <CardContent className="p-8 md:p-10 text-center">
-              <div className="text-xl md:text-2xl font-semibold mb-3">正在准备个性化测试...</div>
-              <p className="text-muted-foreground">请稍等片刻</p>
-            </CardContent>
-          </Card>
+        <SiteHeader className="backdrop-blur supports-[backdrop-filter]:bg-white/50 sticky top-0 border-b" />
+        <main className="max-w-3xl mx-auto px-4 md:px-6 py-6 md:py-10">
+          {/* 顶部进度与操作区域骨架 */}
+          <div className="mb-4 md:mb-6">
+            <div className="flex items-center justify-between mb-2">
+              <Skeleton className="h-4 w-24" />
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-8 w-20 rounded-xl" />
+                <Skeleton className="h-8 w-16 rounded-xl" />
+              </div>
+            </div>
+            <Skeleton className="h-2 w-full rounded-full" />
+          </div>
+
+          <div className="grid gap-6">
+            {/* 题干骨架卡片 */}
+            <Card className="rounded-2xl">
+              <CardContent className="p-6">
+                <Skeleton className="h-6 w-32 mb-3" />
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-11/12" />
+                  <Skeleton className="h-4 w-10/12" />
+                  <Skeleton className="h-4 w-9/12" />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* 底部按钮骨架 */}
+            <div className="flex items-center justify-between gap-3">
+              <Skeleton className="h-10 w-28 rounded-xl" />
+              <Skeleton className="h-10 w-28 rounded-xl" />
+            </div>
+
+            {/* 提示信息骨架 */}
+            <Card className="rounded-2xl">
+              <CardContent className="p-4">
+                <Skeleton className="h-4 w-2/3 mx-auto" />
+              </CardContent>
+            </Card>
+          </div>
         </main>
       </GradientBg>
     )
+  }
+
+  // 获取当前题目的类别名称
+  const getCategoryName = (category: string) => {
+    const names: Record<string, string> = {
+      behavior: "行为模式",
+      mindset: "心态观念",
+      emotion: "情绪依赖",
+      boundary: "个人边界",
+      self_worth: "自我价值"
+    }
+    return names[category] || category
+  }
+
+  // 获取测试模式显示名称
+  const getTestModeName = () => {
+    switch (testMode) {
+      case "ai30":
+        return "AI快速测试（30题）"
+      case "ai60":
+        return "AI深度测试（60题）"
+      default:
+        return "标准测试（50题）"
+    }
   }
 
   return (
@@ -240,27 +287,35 @@ export default function TestPage() {
         </div>
 
         <div className="grid gap-6">
-          {/* 个人化提示 */}
-          {profile && (
-            <Card className="rounded-2xl bg-gradient-to-r from-emerald-50 to-fuchsia-50 border-emerald-200/50">
-              <CardContent className="p-4 text-sm">
-                <div className="flex items-center gap-2 text-emerald-700">
-                  <User className="w-4 h-4" />
-                  <span className="font-medium">
-                    {testMode.startsWith("ai") ? "AI个性化测试" : "个性化测试"}
-                  </span>
-                </div>
-                <p className="text-emerald-600 mt-1">
-                  {testMode.startsWith("ai") 
-                    ? `AI为您定制了 ${total} 道题目，更贴合您的个人情况`
-                    : `基于您的资料，我们为您精选了 ${total} 道更贴合的题目`
-                  }
-                </p>
-              </CardContent>
-            </Card>
-          )}
+          {/* 测试模式提示 */}
+          <Card className="rounded-2xl bg-gradient-to-r from-pink-50 to-red-50 border-pink-200/50">
+            <CardContent className="p-4 text-sm">
+              <div className="flex items-center gap-2 text-pink-700">
+                {testMode !== "standard" ? (
+                  <>
+                    <Sparkles className="w-4 h-4" />
+                    <span className="font-medium">{getTestModeName()}</span>
+                  </>
+                ) : (
+                  <>
+                    <Heart className="w-4 h-4" />
+                    <span className="font-medium">{getTestModeName()}</span>
+                  </>
+                )}
+              </div>
+              <p className="text-pink-600 mt-1">
+                {testMode !== "standard" 
+                  ? `AI为您个性化生成的题目，更贴合您的情况`
+                  : `精心设计的标准题库，全面评估您的恋爱模式`
+                }
+              </p>
+              <p className="text-pink-600 mt-1">
+                当前维度：{getCategoryName(currentQuestion?.category)}
+              </p>
+            </CardContent>
+          </Card>
           
-          <MbtiQuestion
+          <SimpQuestion
             index={step}
             total={total}
             text={currentQuestion?.text || ""}
@@ -282,7 +337,7 @@ export default function TestPage() {
             {step < total - 1 ? (
               <Button
                 onClick={goNext}
-                className="rounded-xl bg-gradient-to-br from-fuchsia-500 to-rose-500 text-white hover:from-fuchsia-600 hover:to-rose-600"
+                className="rounded-xl bg-gradient-to-br from-pink-500 to-red-500 text-white hover:from-pink-600 hover:to-red-600"
                 disabled={!canNext}
               >
                 下一题
@@ -291,7 +346,7 @@ export default function TestPage() {
             ) : (
               <Button
                 onClick={submit}
-                className="rounded-xl bg-gradient-to-br from-fuchsia-500 to-rose-500 text-white hover:from-fuchsia-600 hover:to-rose-600"
+                className="rounded-xl bg-gradient-to-br from-pink-500 to-red-500 text-white hover:from-pink-600 hover:to-red-600"
                 disabled={!canSubmit}
               >
                 查看结果
@@ -300,79 +355,52 @@ export default function TestPage() {
             )}
           </div>
 
+          {/* 提示信息 */}
           <Card className="rounded-2xl">
-            <CardContent className="p-4 text-sm text-muted-foreground leading-relaxed">
-              MBTI 仅用于自我探索与沟通协作参考，不作为临床诊断依据。请基于"多数情况下的你"作答。
+            <CardContent className="p-4 text-center text-xs text-muted-foreground">
+              <p>提示：测试共 {total} 道题，请诚实作答以获得准确的分析结果</p>
             </CardContent>
           </Card>
         </div>
-        
-        {/* 连续答案提醒弹窗 */}
-        <AlertDialog open={showRepeatDialog} onOpenChange={setShowRepeatDialog}>
-          <AlertDialogContent className="max-w-md rounded-2xl border-muted/60">
-            <AlertDialogHeader>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-100 to-amber-200 text-amber-600 flex items-center justify-center">
-                  <AlertTriangle className="w-5 h-5" />
-                </div>
-                <AlertDialogTitle className="text-lg">友好提醒</AlertDialogTitle>
-              </div>
-              <AlertDialogDescription className="text-muted-foreground leading-relaxed">
-                我们注意到您连续5题选择了相同答案。为了获得更准确的性格分析，建议您仔细阅读每道题目，根据真实感受作答。
-                <br />
-                <br />
-                每个人都有独特的性格特质，诚实回答能帮您更好地认识自己。
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogAction 
-                className="rounded-xl bg-gradient-to-br from-fuchsia-500 to-rose-500 text-white hover:from-fuchsia-600 hover:to-rose-600"
-                onClick={() => setShowRepeatDialog(false)}
-              >
-                我知道了
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        {/* 快速填充确认对话框 */}
-        <AlertDialog open={showQuickFillDialog} onOpenChange={setShowQuickFillDialog}>
-          <AlertDialogContent className="rounded-2xl max-w-md">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-amber-500" />
-                确认快速填充
-              </AlertDialogTitle>
-              <AlertDialogDescription className="text-left leading-relaxed">
-                您确定要将所有剩余题目都填充为"中立"选项吗？
-                <br />
-                <br />
-                这个操作将会：
-                <br />
-                • 将所有未回答的题目设为中立选项
-                <br />
-                • 可能影响测试结果的准确性
-                <br />
-                • 此操作不可撤销（除非手动重置）
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogAction 
-                className="rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800"
-                onClick={() => setShowQuickFillDialog(false)}
-              >
-                取消
-              </AlertDialogAction>
-              <AlertDialogAction 
-                className="rounded-xl bg-amber-500 hover:bg-amber-600 text-white"
-                onClick={fillAllNeutral}
-              >
-                确定填充
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </main>
+
+      {/* 重复选择警告对话框 */}
+      <AlertDialog open={showRepeatDialog} onOpenChange={setShowRepeatDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-500" />
+              注意
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              检测到您连续5题选择了相同的答案。建议您根据每道题的具体内容，认真思考后再作答，这样能获得更准确的测试结果。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction className="rounded-xl">知道了</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 快速填充确认对话框 */}
+      <AlertDialog open={showQuickFillDialog} onOpenChange={setShowQuickFillDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>快速填充</AlertDialogTitle>
+            <AlertDialogDescription>
+              将所有未回答的题目填充为"不确定"选项。这可能会影响测试结果的准确性，建议您认真回答每道题目。确定要继续吗？
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button variant="outline" className="rounded-xl" onClick={() => setShowQuickFillDialog(false)}>
+              取消
+            </Button>
+            <AlertDialogAction className="rounded-xl" onClick={fillAllNeutral}>
+              确定填充
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </GradientBg>
   )
 }

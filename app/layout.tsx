@@ -5,8 +5,8 @@ import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
 
 export const metadata: Metadata = {
-  title: 'Aurora MBTI',
-  description: 'MBTI性格测试，发现你的性格之光',
+  title: '恋爱模式测试',
+  description: '科学评估你的恋爱行为模式，帮助建立健康的亲密关系',
   generator: 'v0.dev',
 }
 
@@ -19,10 +19,7 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="preload" href="/hero-image.webp" as="image" type="image/webp" fetchPriority="high" />
-        <link rel="dns-prefetch" href="https://api.qunqin.org" />
-        <link rel="preconnect" href="https://api.qunqin.org" crossOrigin="anonymous" />
-        <title>Aurora MBTI</title>
+        <title>恋爱模式测试</title>
         <style>{`
 html {
   font-family: ${GeistSans.style.fontFamily};

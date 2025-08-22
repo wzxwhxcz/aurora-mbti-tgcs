@@ -1,11 +1,11 @@
-# 🌟 Aurora MBTI - AI智能人格测试应用
+# 🐕 舔狗测试 - AI智能舔狗指数检测平台
 
-基于AI技术的现代化MBTI人格测试平台，支持个性化出题和智能结果分析。
+基于AI技术的趣味性格测试平台，科学评估你的舔狗指数，提供个性化分析和建议。
 
 ## ✨ 功能特色
 
-- 🤖 **AI智能出题**: 基于个人背景生成个性化测试题目
-- 🎯 **精准分析**: AI深度解析性格特征，提供专业建议
+- 🤖 **AI智能出题**: 基于个人背景生成贴合实际的测试题目
+- 🎯 **精准分析**: AI深度解析你的舔狗特征，提供改善建议
 - 📱 **响应式设计**: 完美支持PC和移动设备
 - 🔒 **隐私保护**: 数据仅存储在本地，保护用户隐私
 - ⚡ **快速部署**: 支持Docker一键部署
@@ -13,20 +13,7 @@
 
 ## 🚀 在线体验
 
-[点击体验在线版本](https://mbti.qunqin.net) （如果你已部署）
-
-## 📸 应用截图
-
-### 首页
-<img width="1380" height="764" alt="image" src="https://github.com/user-attachments/assets/36339887-5553-41bc-a1bc-e257036c4f8d" />
-
-### AI测试流程
-<img width="1380" height="762" alt="image" src="https://github.com/user-attachments/assets/7d66c9b0-b94e-47ec-bc26-010d41276101" />
-
-<img width="1380" height="762" alt="image" src="https://github.com/user-attachments/assets/5f44c9a0-06f4-4872-bd51-6ac4368d134e" />
-
-### 结果分析
-<img width="1380" height="768" alt="image" src="https://github.com/user-attachments/assets/948525d8-9a1a-47eb-9f23-a5fe49d2912a" />
+[点击体验在线版本](https://simp-test.example.com) （如果你已部署）
 
 ## 🛠️ 技术栈
 
@@ -45,7 +32,7 @@
 1. **克隆项目**
 ```bash
 git clone <repository-url>
-cd mbti-app
+cd simp-test
 ```
 
 2. **配置环境变量**
@@ -196,7 +183,7 @@ curl http://localhost:3000/api/health
 ### 日志监控
 ```bash
 # Docker部署
-docker-compose logs -f mbti-app
+docker-compose logs -f simp-test
 
 # 本地部署
 tail -f logs/app.log
@@ -264,7 +251,7 @@ A: 不会，所有用户数据仅保存在浏览器本地，保护隐私安全�
 
 ### Q: 可以自定义测试题目吗？
 
-A: 可以，通过修改 `lib/mbti.ts` 中的题库配置。
+A: 可以，通过修改 `lib/simp.ts` 中的题库配置。
 
 ### Q: 支持其他语言吗？
 

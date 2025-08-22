@@ -5,59 +5,64 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { SiteHeader } from "@/components/site-header"
 import { GradientBg } from "@/components/gradient-bg"
-import { TYPE_INFO } from "@/lib/mbti"
-import { ArrowLeft, Users, Star } from "lucide-react"
+import { LEVEL_INFO } from "@/lib/simp"
+import { ArrowLeft, Heart, AlertCircle, Target, TrendingUp, Brain, BookOpen, Users, Lightbulb, CheckCircle, Info, Clock, BarChart3 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-// 名人示例数据
-const CELEBRITIES: Record<string, string[]> = {
-  INTJ: ["伊隆·马斯克", "史蒂夫·乔布斯", "尼古拉·特斯拉", "克里斯托弗·诺兰"],
-  INTP: ["阿尔伯特·爱因斯坦", "比尔·盖茨", "查尔斯·达尔文", "艾萨克·牛顿"],
-  ENTJ: ["史蒂夫·乔布斯", "沃伦·巴菲特", "拿破仑·波拿巴", "戈登·拉姆齐"],
-  ENTP: ["沃尔特·怀特", "小罗伯特·唐尼", "理查德·费曼", "尼尔·帕特里克·哈里斯"],
-  INFJ: ["尼尔森·曼德拉", "甘地", "马丁·路德·金", "柏拉图"],
-  INFP: ["J·K·罗琳", "约翰尼·德普", "威廉·莎士比亚", "蒂姆·伯顿"],
-  ENFJ: ["奥普拉·温弗瑞", "奥巴马", "马丁·路德·金", "玛雅·安吉洛"],
-  ENFP: ["威尔·史密斯", "罗宾·威廉姆斯", "昆汀·塔伦蒂诺", "艾伦·德詹尼丝"],
-  ISTJ: ["沃伦·巴菲特", "乔治·华盛顿", "安吉拉·默克尔", "德怀特·艾森豪威尔"],
-  ISFJ: ["德蕾莎修女", "罗莎·帕克斯", "阿加莎·克里斯蒂", "凯特·米德尔顿"],
-  ESTJ: ["亨利·福特", "弗兰克·辛纳屈", "维恩斯·朗巴第", "杰克·韦尔奇"],
-  ESFJ: ["泰勒·斯威夫特", "珍妮弗·洛佩兹", "휴·杰克曼", "萨拉·佩林"],
-  ISTP: ["克林特·伊斯特伍德", "迈克尔·乔丹", "布鲁斯·李", "汤姆·克鲁斯"],
-  ISFP: ["迈克尔·杰克逊", "奥黛丽·赫本", "弗里达·卡罗", "鲍勃·迪伦"],
-  ESTP: ["欧内斯特·海明威", "麦当娜", "布鲁斯·威利斯", "唐纳德·特朗普"],
-  ESFP: ["小威廉姆斯", "埃尔顿·约翰", "杰米·福克斯", "梅丽尔·斯特里普"]
-}
-
-// 分组信息
-const TYPE_GROUPS = [
-  {
-    title: "分析师 (NT)",
-    description: "理性、独立、喜欢理论与可能性",
-    types: ["INTJ", "INTP", "ENTJ", "ENTP"],
-    gradient: "from-violet-500 to-fuchsia-500"
-  },
-  {
-    title: "外交官 (NF)", 
-    description: "热情、理想主义、富有创造力",
-    types: ["INFJ", "INFP", "ENFJ", "ENFP"],
-    gradient: "from-emerald-500 to-fuchsia-500"
-  },
-  {
-    title: "守护者 (SJ)",
-    description: "实用、注重事实、可靠稳定",
-    types: ["ISTJ", "ISFJ", "ESTJ", "ESFJ"], 
-    gradient: "from-emerald-600 to-amber-500"
-  },
-  {
-    title: "探险家 (SP)",
-    description: "灵活、适应性强、善于随机应变",
-    types: ["ISTP", "ISFP", "ESTP", "ESFP"],
-    gradient: "from-amber-500 to-rose-500"
-  }
-]
-
 export default function TypesPage() {
+  const levels = [
+    {
+      level: "normal",
+      icon: Heart,
+      tips: [
+        "懂得在关系中保持平衡",
+        "有独立的生活和兴趣爱好",
+        "能够坦诚表达需求和感受",
+        "相互尊重，共同成长"
+      ]
+    },
+    {
+      level: "mild",
+      icon: Brain,
+      tips: [
+        "适度表达爱意，避免过度付出",
+        "学会说'不'，设立合理边界",
+        "保持一定的神秘感和个人空间",
+        "培养自信，相信自己的价值"
+      ]
+    },
+    {
+      level: "moderate",
+      icon: Target,
+      tips: [
+        "减少讨好行为，建立平等关系",
+        "重视自己的感受和需求",
+        "发展独立的社交圈",
+        "学习健康的沟通方式"
+      ]
+    },
+    {
+      level: "extreme",
+      icon: AlertCircle,
+      tips: [
+        "立即停止无底线的付出",
+        "寻求朋友或家人的支持",
+        "考虑暂时脱离当前关系",
+        "建议寻求专业心理咨询"
+      ]
+    },
+    {
+      level: "ultimate",
+      icon: TrendingUp,
+      tips: [
+        "强烈建议寻求专业心理帮助",
+        "需要重新建立自我认知",
+        "学习设立健康的个人边界",
+        "从根本上改变对爱情的认知"
+      ]
+    }
+  ]
+
   return (
     <GradientBg className="min-h-[100dvh] bg-white">
       <SiteHeader />
@@ -70,105 +75,174 @@ export default function TypesPage() {
           </Link>
           <div className="text-center space-y-4">
             <h1 className="text-3xl md:text-5xl font-semibold leading-tight tracking-tight">
-              探索 16 种
-              <span className="block text-transparent bg-clip-text bg-gradient-to-br from-fuchsia-500 via-rose-500 to-amber-500">
-                MBTI 人格类型
+              恋爱模式全解析
+              <span className="block text-transparent bg-clip-text bg-gradient-to-br from-pink-500 via-red-500 to-orange-500">
+                科学认知 · 健康成长
               </span>
             </h1>
             <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl mx-auto">
-              每种人格类型都有其独特的优势和特点。了解不同类型有助于更好地理解自己和他人，改善沟通与协作。
+              基于心理学理论，深度解析五种恋爱行为模式，从识别问题到建立健康关系的完整指南。
             </p>
           </div>
         </div>
 
-        {/* 人格类型分组 */}
-        <div className="space-y-12">
-          {TYPE_GROUPS.map((group) => (
-            <section key={group.title} className="space-y-6">
-              <div className="text-center">
-                <div className={cn("inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-white shadow-sm bg-gradient-to-r", group.gradient)}>
-                  <Users className="w-4 h-4" />
-                  <span>{group.title}</span>
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">{group.description}</p>
-              </div>
-              
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {group.types.map((type) => {
-                  const info = TYPE_INFO[type]
-                  const celebrities = CELEBRITIES[type] || []
+        {/* 等级卡片 */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          {levels.map(({ level, icon: Icon, tips }) => {
+            const info = LEVEL_INFO[level as keyof typeof LEVEL_INFO]
+            const isHealthy = level === "normal" || level === "mild"
+            return (
+              <Card key={level} className="rounded-2xl overflow-hidden hover:shadow-lg transition-shadow">
+                <div className={cn("h-2 bg-gradient-to-r", info.gradient)} />
+                <CardContent className="p-6">
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className={cn("w-12 h-12 rounded-xl bg-gradient-to-br text-white flex items-center justify-center text-2xl", info.gradient)}>
+                      {info.emoji}
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-lg">{info.name}</h3>
+                      <p className="text-sm text-muted-foreground">{info.title}</p>
+                      <div className="flex items-center gap-2 mt-2">
+                        {isHealthy ? (
+                          <CheckCircle className="w-4 h-4 text-green-500" />
+                        ) : (
+                          <AlertCircle className="w-4 h-4 text-amber-500" />
+                        )}
+                        <span className={cn("text-xs font-medium", isHealthy ? "text-green-600" : "text-amber-600")}>
+                          {isHealthy ? "健康模式" : "需要改善"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                   
-                  return (
-                    <Card key={type} className="rounded-2xl border-muted/60 hover:border-muted hover:shadow-sm transition-all">
-                      <CardContent className="p-6">
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between">
-                            <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold text-white shadow-sm bg-gradient-to-br", info.gradient)}>
-                              {type}
-                            </div>
-                            <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center text-white bg-gradient-to-br", info.gradient)}>
-                              <Star className="w-4 h-4" />
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <h3 className="font-semibold text-lg mb-1">{info.name}</h3>
-                            <p className="text-sm text-muted-foreground leading-relaxed mb-2">{info.blurb}</p>
-                            <div className="text-xs text-foreground/70">{info.vibe}</div>
-                          </div>
-                          
-                          <div className="pt-3 border-t border-muted/30">
-                            <div className="text-xs font-medium text-foreground mb-2">🌟 代表名人</div>
-                            <div className="space-y-1">
-                              {celebrities.slice(0, 3).map((celeb, i) => (
-                                <div key={i} className="text-xs text-muted-foreground">
-                                  {celeb}
-                                </div>
-                              ))}
-                              {celebrities.length > 3 && (
-                                <div className="text-xs text-muted-foreground/70">
-                                  +{celebrities.length - 3} 位更多...
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
-              </div>
-            </section>
-          ))}
+                  <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
+                    {info.description}
+                  </p>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <Icon className="w-4 h-4" />
+                      <span>特征与建议</span>
+                    </div>
+                    <ul className="space-y-2">
+                      {tips.map((tip, index) => (
+                        <li key={index} className="text-xs text-muted-foreground flex items-start gap-2">
+                          <span className="text-pink-500 mt-0.5">•</span>
+                          <span>{tip}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t space-y-2">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <BarChart3 className="w-3 h-3" />
+                      <span>得分范围：
+                        {level === "normal" && "0-34分"}
+                        {level === "mild" && "35-49分"}
+                        {level === "moderate" && "50-64分"}
+                        {level === "extreme" && "65-79分"}
+                        {level === "ultimate" && "80-100分"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Clock className="w-3 h-3" />
+                      <span>改善时间：
+                        {level === "normal" && "持续保持"}
+                        {level === "mild" && "1-3个月"}
+                        {level === "moderate" && "3-6个月"}
+                        {level === "extreme" && "6-12个月"}
+                        {level === "ultimate" && "1年以上"}
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
 
-        {/* 行动号召 */}
-        <div className="mt-16 text-center">
-          <Card className="rounded-2xl border-muted/60">
-            <CardContent className="p-8">
-              <div className="space-y-4">
-                <h2 className="text-2xl font-semibold">发现你的人格类型</h2>
-                <p className="text-muted-foreground">
-                  通过专业的 MBTI 测试，了解你独特的性格特征和偏好
-                </p>
-                <Link href="/test">
-                  <Button 
-                    size="lg" 
-                    className="rounded-2xl px-8 bg-gradient-to-br from-fuchsia-500 to-rose-500 text-white hover:from-fuchsia-600 hover:to-rose-600"
-                  >
+        {/* 维度说明 */}
+        <section className="border-t pt-12">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl md:text-3xl font-semibold mb-4">测试维度说明</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              我们从五个核心维度评估你的恋爱行为模式
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {[
+              {
+                name: "行为模式",
+                icon: "👫",
+                description: "日常互动中的具体行为表现，如付出、妥协、迎合等"
+              },
+              {
+                name: "心态观念",
+                icon: "💭",
+                description: "对爱情和关系的认知理念，如何看待付出与回报"
+              },
+              {
+                name: "情绪依赖",
+                icon: "💗",
+                description: "情绪独立性和依赖程度，是否过度依赖对方"
+              },
+              {
+                name: "个人边界",
+                icon: "🛡️",
+                description: "建立和维护边界的能力，能否说'不'"
+              },
+              {
+                name: "自我价值",
+                icon: "⭐",
+                description: "自我价值感和自信水平，是否低估自己"
+              }
+            ].map((dimension) => (
+              <Card key={dimension.name} className="rounded-2xl">
+                <CardContent className="p-6 text-center">
+                  <div className="text-3xl mb-3">{dimension.icon}</div>
+                  <h3 className="font-semibold mb-2">{dimension.name}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {dimension.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* 行动呼吁 */}
+        <section className="mt-16 text-center">
+          <Card className="rounded-3xl bg-gradient-to-br from-pink-50 to-red-50 border-pink-200">
+            <CardContent className="p-8 md:p-12">
+              <h2 className="text-2xl md:text-3xl font-semibold mb-4">
+                准备好了解自己了吗？
+              </h2>
+              <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+                通过科学的测试，了解自己的恋爱行为模式，获得专业的分析和改善建议。
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/profile">
+                  <Button className="rounded-xl bg-gradient-to-br from-pink-500 to-red-500 text-white hover:from-pink-600 hover:to-red-600">
                     开始测试
-                    <ArrowLeft className="w-4 h-4 ml-2 rotate-180" />
+                    <Heart className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+                <Link href="/">
+                  <Button variant="outline" className="rounded-xl">
+                    返回首页
                   </Button>
                 </Link>
               </div>
             </CardContent>
           </Card>
-        </div>
+        </section>
       </main>
       
       <footer className="py-10">
         <div className="max-w-6xl mx-auto px-4 md:px-6 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Aurora MBTI · 仅供娱乐与自我探索，不作为临床诊断依据
+          © {new Date().getFullYear()} 恋爱模式测试 · 仅供参考与自我探索，不作为专业心理诊断依据
         </div>
       </footer>
     </GradientBg>
